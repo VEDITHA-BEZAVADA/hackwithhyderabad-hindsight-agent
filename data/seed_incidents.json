@@ -1,0 +1,52 @@
+[
+  {
+    "incident_id": "INC-2026-101",
+    "timestamp": "2026-10-14T02:15:00Z",
+    "service": "checkout-api",
+    "severity": "SEV-1",
+    "symptoms": [
+      "HTTP 504 Gateway Timeout on /api/v2/checkout",
+      "Redis session cache latency spiked to 45ms",
+      "Elevated CPU on checkout-api pods"
+    ],
+    "error_log": "Upstream request timeout after 5000ms while awaiting session lock & cart hydration",
+    "initial_false_lead": "Blamed Redis session cache eviction and restarted redis-session-cache cluster",
+    "false_lead_outcome": "FAILED — Restarting Redis flushed active user carts, dropped cache hit rate to 12%, and worsened 504 errors for 22 minutes.",
+    "verified_root_cause": "postgres-read-replica connection pool exhaustion (max_connections=200 reached) triggered by unindexed analytics report-worker batch query",
+    "verified_fix": "Terminated long-running report-worker query PIDs on postgres-read-replica and capped analytics pool size to 15 connections.",
+    "mttr_minutes": 78
+  },
+  {
+    "incident_id": "INC-2026-108",
+    "timestamp": "2026-11-03T19:40:00Z",
+    "service": "checkout-api",
+    "severity": "SEV-1",
+    "symptoms": [
+      "HTTP 504 Gateway Timeout during flash sale checkout",
+      "Redis read latency elevated to 52ms",
+      "Thread pool saturation on checkout-api"
+    ],
+    "error_log": "TimeoutException: Failed to acquire connection within 5000ms; Redis ping 52ms",
+    "initial_false_lead": "Flushed redis-session-cache keys assuming stale key contention",
+    "false_lead_outcome": "FAILED — Cache stampede overloaded the database further and extended outage by 30 minutes.",
+    "verified_root_cause": "postgres-read-replica connection pool exhaustion caused by scheduled inventory-sync locking user_carts table",
+    "verified_fix": "Killed blocking inventory-sync transaction on postgres-read-replica and enabled PgBouncer transaction pooling.",
+    "mttr_minutes": 64
+  },
+  {
+    "incident_id": "INC-2026-114",
+    "timestamp": "2026-11-28T11:05:00Z",
+    "service": "payment-gateway",
+    "severity": "SEV-2",
+    "symptoms": [
+      "Webhook signature verification timeouts",
+      "Kafka consumer lag growing on payment-events topic"
+    ],
+    "error_log": "HMAC verification timeout / socket hang up on auth-kms-service",
+    "initial_false_lead": "Scaled up Kafka payment-events consumers from 4 to 16",
+    "false_lead_outcome": "FAILED — More consumers multiplied concurrent KMS calls and triggered rate limiting.",
+    "verified_root_cause": "auth-kms-service TLS certificate rotation caused connection handshake retries",
+    "verified_fix": "Reloaded TLS truststore on payment-gateway pods and throttled consumer concurrency.",
+    "mttr_minutes": 42
+  }
+]
