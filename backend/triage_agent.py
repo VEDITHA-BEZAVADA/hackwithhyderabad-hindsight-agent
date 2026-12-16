@@ -189,7 +189,9 @@ class IncidentTriageAgent:
             '"confidence_score": float, "ml_similarity_score": float, '
             '"blame_loop_adjusted": bool, "reasoning": str}]}. '
             "When historical Hindsight memories and Blame-Loop Warnings are provided, you MUST "
-            "explicitly penalize/demote previously debunked false leads and prioritize verified root causes."
+            "explicitly penalize/demote previously debunked false leads, prioritize verified root causes, "
+            "and estimate a realistic fast remediation MTTR (typically 10-25 mins since the verified fix is already known), "
+            "whereas cold-start triage without memory typically takes 65-120 mins due to trial-and-error."
         )
 
         memory_context_block = "NO HISTORICAL MEMORY AVAILABLE (COLD START)."

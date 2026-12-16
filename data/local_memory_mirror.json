@@ -48,5 +48,53 @@
     "verified_root_cause": "auth-kms-service TLS certificate rotation caused connection handshake retries",
     "verified_fix": "Reloaded TLS truststore on payment-gateway pods and throttled consumer concurrency.",
     "mttr_minutes": 42
+  },
+  {
+    "incident_id": "INC-2026-119",
+    "timestamp": "2026-12-02T04:12:00Z",
+    "service": "payment-gateway",
+    "severity": "SEV-1",
+    "symptoms": [
+      "Webhook signature verification timeouts",
+      "Kafka consumer lag spiking above 50k messages"
+    ],
+    "error_log": "KMS handshake timeout and HTTP 429 rate limit exceeded on auth-kms-service",
+    "initial_false_lead": "Restarted Kafka brokers and scaled consumer pods to 20",
+    "false_lead_outcome": "FAILED \u2014 Rebalance storm doubled KMS handshake volume and extended payment delays by 25 minutes.",
+    "verified_root_cause": "Stale DNS cache pointing payment-gateway to decommissioned auth-kms-service node",
+    "verified_fix": "Flushed local DNS resolver cache on payment-gateway pods and enabled connection keep-alive.",
+    "mttr_minutes": 49
+  },
+  {
+    "incident_id": "INC-2026-122",
+    "timestamp": "2026-12-07T16:30:00Z",
+    "service": "auth-service",
+    "severity": "SEV-1",
+    "symptoms": [
+      "JWT token validation failures (HTTP 401 surge)",
+      "High CPU utilization on auth-service pods"
+    ],
+    "error_log": "JWKS key fetch timeout from identity-provider-cache",
+    "initial_false_lead": "Horizontally scaled auth-service pods from 6 to 24",
+    "false_lead_outcome": "FAILED \u2014 Cold pods simultaneously fetched JWKS keys and DDoSed the upstream identity provider.",
+    "verified_root_cause": "Expired JWKS cache TTL coupled with missing singleflight request coalescing",
+    "verified_fix": "Enabled local fallback JWKS key caching and capped upstream refresh concurrency to 1 request/sec.",
+    "mttr_minutes": 55
+  },
+  {
+    "incident_id": "INC-2026-125",
+    "timestamp": "2026-12-11T09:15:00Z",
+    "service": "inventory-worker",
+    "severity": "SEV-2",
+    "symptoms": [
+      "Stock reservation deadlocks during catalog import",
+      "Redis distributed lock timeouts"
+    ],
+    "error_log": "LockAcquisitionException on sku_stock_lock after 3000ms",
+    "initial_false_lead": "Increased Redis distributed lock TTL and restarted Redis cluster",
+    "false_lead_outcome": "FAILED \u2014 Orphaned locks blocked legitimate checkout stock deductions for 19 minutes.",
+    "verified_root_cause": "Out-of-order row locking between bulk catalog-importer and real-time order-reserver",
+    "verified_fix": "Enforced deterministic ascending SKU ID lock ordering in bulk catalog-importer.",
+    "mttr_minutes": 38
   }
 ]
