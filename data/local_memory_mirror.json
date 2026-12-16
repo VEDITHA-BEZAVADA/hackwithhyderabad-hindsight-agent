@@ -96,5 +96,38 @@
     "verified_root_cause": "Out-of-order row locking between bulk catalog-importer and real-time order-reserver",
     "verified_fix": "Enforced deterministic ascending SKU ID lock ordering in bulk catalog-importer.",
     "mttr_minutes": 38
+  },
+  {
+    "incident_id": "INC-2026-129",
+    "timestamp": "2026-12-16T04:57:26.036068+00:00",
+    "service": "checkout-api",
+    "severity": "SEV-1",
+    "symptoms": [
+      "HTTP 504 timeout on checkout",
+      "Redis latency spike 49ms"
+    ],
+    "error_log": "TimeoutException awaiting DB/session lock",
+    "initial_false_lead": "Restarted Redis session nodes",
+    "false_lead_outcome": "FAILED \u2014 Flushed active carts and added 18m downtime",
+    "verified_root_cause": "postgres-read-replica connection pool exhaustion from report-worker",
+    "verified_fix": "Terminated long-running report-worker query PIDs",
+    "mttr_minutes": 15
+  },
+  {
+    "incident_id": "INC-2026-140",
+    "timestamp": "2026-12-16T05:44:46.418149+00:00",
+    "service": "notification-service",
+    "severity": "SEV-2",
+    "symptoms": [
+      "push notifications stalled",
+      "RabbitMQ queue depth hitting 120k",
+      "worker memory spiking"
+    ],
+    "error_log": "RabbitMQ queue depth hitting 120k and worker memory spiking",
+    "initial_false_lead": "Scaled RabbitMQ consumers from 5 to 25",
+    "false_lead_outcome": "All 25 consumers hammered the Firebase APNs token endpoint and got IP\u2011banned for 20\u202fminutes",
+    "verified_root_cause": "Expired OAuth token refresh lock in Redis",
+    "verified_fix": "Deployed single\u2011leader token refresh and throttling worker concurrency",
+    "mttr_minutes": 0
   }
 ]

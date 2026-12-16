@@ -1,4 +1,4 @@
-import time
+﻿import time
 import streamlit as st
 from datetime import datetime, timezone
 from backend.models import IncomingAlert, IncidentPostMortem
@@ -73,6 +73,36 @@ st.markdown(
         font-size: 0.78rem;
         font-weight: 600;
     }
+    .topo-container {
+        background: #070B14;
+        border: 1px solid rgba(0, 229, 255, 0.25);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+    .topo-grid {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 10px;
+    }
+    .topo-node {
+        flex: 1;
+        min-width: 190px;
+        background: #111827;
+        border: 1.5px solid #475569;
+        border-radius: 10px;
+        padding: 12px 14px;
+        text-align: center;
+    }
+    .topo-arrow {
+        color: #38BDF8;
+        font-weight: 800;
+        font-size: 1.1rem;
+        text-align: center;
+    }
     .trace-box {
         background: #060911;
         border: 1px solid rgba(56, 189, 248, 0.35);
@@ -82,6 +112,19 @@ st.markdown(
         font-size: 0.84rem;
         color: #E2E8F0;
         margin-bottom: 16px;
+    }
+    .patrol-log {
+        background: rgba(6, 12, 24, 0.92);
+        border-left: 3px solid #00E5FF;
+        border-top: 1px solid rgba(0, 229, 255, 0.25);
+        border-right: 1px solid rgba(0, 229, 255, 0.25);
+        border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-family: 'Consolas', monospace;
+        font-size: 0.82rem;
+        color: #CBD5E1;
+        margin-bottom: 14px;
     }
     .trap-banner {
         background: linear-gradient(90deg, rgba(220, 38, 38, 0.24), rgba(153, 27, 27, 0.14));
@@ -123,67 +166,120 @@ st.markdown(
 )
 
 
-def render_blast_radius_svg(service: str, decoy_node: str, root_node: str, mitigated: bool = False) -> str:
+def render_blast_radius_html(service: str, decoy_node: str, root_node: str, mitigated: bool = False) -> str:
     root_color = "#10B981" if mitigated else "#EF4444"
-    root_label = "REMEDIATED (HEALTHY)" if mitigated else "VERIFIED ROOT CAUSE"
+    root_label = "🎯 REMEDIATED (HEALTHY)" if mitigated else "🎯 VERIFIED ROOT CAUSE"
     entry_color = "#10B981" if mitigated else "#38BDF8"
     entry_status = "200 OK (42ms)" if mitigated else "504 TIMEOUT SURGE"
 
     return f"""
-    <div style="background:#070B14;border:1px solid rgba(0,229,255,0.25);border-radius:12px;padding:14px;margin-bottom:16px;">
-        <div style="font-size:0.78rem;font-weight:700;color:#38BDF8;letter-spacing:0.06em;margin-bottom:8px;">
+    <div class="topo-container">
+        <div style="font-size:0.78rem;font-weight:700;color:#38BDF8;letter-spacing:0.06em;">
             🕸️ LIVE BLAST-RADIUS &amp; BLAME-LOOP DEPENDENCY TOPOLOGY
         </div>
-        <svg viewBox="0 0 820 195" width="100%" height="185" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <marker id="arrow-cyan" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
-                    <path d="M0,0 L0,6 L8,3 z" fill="#38BDF8" />
-                </marker>
-                <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
-                    <path d="M0,0 L0,6 L8,3 z" fill="#F59E0B" />
-                </marker>
-                <marker id="arrow-root" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
-                    <path d="M0,0 L0,6 L8,3 z" fill="{root_color}" />
-                </marker>
-            </defs>
-
-            <!-- Edge: Gateway -> Entry Service -->
-            <line x1="175" y1="97" x2="275" y2="97" stroke="#38BDF8" stroke-width="2.2" marker-end="url(#arrow-cyan)" />
-            <text x="225" y="88" fill="#94A3B8" font-size="10" text-anchor="middle" font-family="sans-serif">HTTPS Traffic</text>
-
-            <!-- Edge: Entry -> Decoy Trap -->
-            <line x1="475" y1="78" x2="565" y2="46" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrow-amber)" />
-            <text x="515" y="48" fill="#FBBF24" font-size="10" text-anchor="middle" font-family="sans-serif">Secondary Symptom</text>
-
-            <!-- Edge: Entry -> True Root Cause -->
-            <line x1="475" y1="116" x2="565" y2="148" stroke="{root_color}" stroke-width="2.6" marker-end="url(#arrow-root)" />
-            <text x="515" y="152" fill="{root_color}" font-size="10" text-anchor="middle" font-family="sans-serif">Blocking Upstream</text>
-
-            <!-- Node 1: Ingress Gateway -->
-            <rect x="18" y="64" width="155" height="66" rx="10" fill="#111827" stroke="#475569" stroke-width="1.5" />
-            <text x="95" y="90" fill="#E2E8F0" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">API Ingress Edge</text>
-            <text x="95" y="110" fill="#94A3B8" font-size="10" text-anchor="middle" font-family="monospace">envoy-proxy-prod</text>
-
-            <!-- Node 2: Affected Service -->
-            <rect x="280" y="58" width="195" height="78" rx="10" fill="#0F172A" stroke="{entry_color}" stroke-width="2" />
-            <text x="377" y="84" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle" font-family="sans-serif">{service}</text>
-            <text x="377" y="103" fill="{entry_color}" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">{entry_status}</text>
-            <text x="377" y="121" fill="#94A3B8" font-size="9.5" text-anchor="middle" font-family="sans-serif">Alert Trigger Point</text>
-
-            <!-- Node 3: Blame-Loop Decoy -->
-            <rect x="572" y="12" width="230" height="68" rx="10" fill="#1F1610" stroke="#F59E0B" stroke-width="1.8" />
-            <text x="687" y="34" fill="#FBBF24" font-size="10" font-weight="bold" text-anchor="middle" font-family="sans-serif">⚠️ BLAME-LOOP DECOY (DO NOT TOUCH)</text>
-            <text x="687" y="52" fill="#FDE68A" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">{decoy_node}</text>
-            <text x="687" y="68" fill="#D97706" font-size="9.5" text-anchor="middle" font-family="sans-serif">Historical Trap — Penalized by Guard</text>
-
-            <!-- Node 4: Verified Root Cause -->
-            <rect x="572" y="114" width="230" height="68" rx="10" fill="#17111A" stroke="{root_color}" stroke-width="2.2" />
-            <text x="687" y="136" fill="{root_color}" font-size="10" font-weight="bold" text-anchor="middle" font-family="sans-serif">🎯 {root_label}</text>
-            <text x="687" y="154" fill="#FFFFFF" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="monospace">{root_node}</text>
-            <text x="687" y="170" fill="#CBD5E1" font-size="9.5" text-anchor="middle" font-family="sans-serif">Verified via Hindsight Memory Bank</text>
-        </svg>
+        <div class="topo-grid">
+            <div class="topo-node">
+                <div style="font-size:0.75rem;color:#94A3B8;">INGRESS EDGE</div>
+                <div style="font-weight:700;color:#E2E8F0;margin:4px 0;">API Ingress Gateway</div>
+                <div style="font-family:monospace;font-size:0.78rem;color:#64748B;">envoy-proxy-prod</div>
+            </div>
+            <div class="topo-arrow">──▶</div>
+            <div class="topo-node" style="border-color:{entry_color};background:#0F172A;">
+                <div style="font-size:0.75rem;color:{entry_color};font-weight:700;">{entry_status}</div>
+                <div style="font-weight:800;color:#FFFFFF;font-size:1.05rem;margin:4px 0;">{service}</div>
+                <div style="font-size:0.76rem;color:#94A3B8;">Alert Trigger Point</div>
+            </div>
+            <div class="topo-arrow">──▶</div>
+            <div style="flex:1.4;min-width:240px;display:flex;flex-direction:column;gap:10px;">
+                <div class="topo-node" style="border-color:#F59E0B;background:#1F1610;text-align:left;">
+                    <div style="font-size:0.72rem;font-weight:800;color:#FBBF24;">⚠️ BLAME-LOOP DECOY (DO NOT TOUCH)</div>
+                    <div style="font-family:monospace;font-weight:700;color:#FDE68A;margin:3px 0;">{decoy_node}</div>
+                    <div style="font-size:0.74rem;color:#D97706;">Secondary Symptom — Penalized by Guard</div>
+                </div>
+                <div class="topo-node" style="border-color:{root_color};background:#17111A;text-align:left;">
+                    <div style="font-size:0.72rem;font-weight:800;color:{root_color};">{root_label}</div>
+                    <div style="font-family:monospace;font-weight:700;color:#FFFFFF;margin:3px 0;">{root_node}</div>
+                    <div style="font-size:0.74rem;color:#CBD5E1;">Verified via Hindsight Memory Bank</div>
+                </div>
+            </div>
+        </div>
     </div>
     """
+
+
+def ask_aegis_copilot(question: str, agent: IncidentTriageAgent, triage_state: dict | None, stored_records: list) -> str:
+    """Memory-grounded SRE co-pilot chatbot backed by Hindsight Cloud + Groq LLM."""
+    svc_name = triage_state["service"] if triage_state else "checkout-api"
+    recalled = agent.memory.recall_relevant_incidents(svc_name, question)
+    if isinstance(recalled, dict):
+        items = recalled.get("raw_memories") or recalled.get("memories") or [f"{k}: {v}" for k, v in recalled.items()]
+    elif isinstance(recalled, list):
+        items = recalled
+    else:
+        items = [str(recalled)] if recalled else []
+    memory_context = "\n".join(f"- {item}" for item in items[:5]) if items else "No matching records."
+
+    active_incident_ctx = "No active live triage run yet."
+    if triage_state:
+        mem_res = triage_state["memory"]
+        top_hyp = mem_res.ranked_hypotheses[0].suspected_root_cause if mem_res.ranked_hypotheses else "Unknown"
+        top_fix = mem_res.ranked_hypotheses[0].recommended_action if mem_res.ranked_hypotheses else "None"
+        traps = ", ".join(f"{w.blamed_component} ({w.trap_action})" for w in mem_res.blame_loop_warnings) or "None"
+        active_incident_ctx = (
+            f"Service: {triage_state['service']} ({triage_state['severity']})\n"
+            f"Symptoms: {', '.join(triage_state['symptoms'])}\n"
+            f"Blocked Blame-Loop Traps: {traps}\n"
+            f"Verified Top Root Cause: {top_hyp}\n"
+            f"Recommended Runbook Fix: {top_fix}"
+        )
+
+    llm_client = getattr(agent, "groq_client", None) or getattr(agent, "client", None)
+    if llm_client is None:
+        try:
+            import os
+            from groq import Groq
+            if os.getenv("GROQ_API_KEY"):
+                llm_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+        except Exception:
+            llm_client = None
+    if llm_client:
+        try:
+            completion = llm_client.chat.completions.create(
+                model=getattr(agent, "primary_model", "openai/gpt-oss-120b"),
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are AEGIS, an autonomous SRE Incident Co-Pilot powered by Hindsight Experiential Memory. "
+                            "Answer concisely, practically, and cite past incident IDs or blocked blame-loop traps when relevant."
+                        ),
+                    },
+                    {
+                        "role": "user",
+                        "content": (
+                            f"ACTIVE WAR-ROOM CONTEXT:\n{active_incident_ctx}\n\n"
+                            f"RECALLED HINDSIGHT MEMORIES:\n{memory_context}\n\n"
+                            f"ENGINEER QUESTION: {question}"
+                        ),
+                    },
+                ],
+                temperature=0.2,
+                max_tokens=450,
+            )
+            return completion.choices[0].message.content
+        except Exception:
+            pass
+
+    if triage_state and triage_state["memory"].ranked_hypotheses:
+        top = triage_state["memory"].ranked_hypotheses[0]
+        return (
+            f"Based on Hindsight memory for **{triage_state['service']}**, avoid touching the decoy symptom "
+            f"and execute: **{top.recommended_action}** (Root cause: *{top.suspected_root_cause}*)."
+        )
+    return (
+        f"Hindsight Memory Bank holds **{len(stored_records)}** verified post-mortems. "
+        "Ask about any service (`checkout-api`, `payment-gateway`, `auth-service`) or run a live triage first!"
+    )
 
 
 if "agent" not in st.session_state:
@@ -194,10 +290,82 @@ if "triage_state" not in st.session_state:
     st.session_state.triage_state = None
 if "fix_executed" not in st.session_state:
     st.session_state.fix_executed = False
+if "patrol_index" not in st.session_state:
+    st.session_state.patrol_index = 0
+if "patrol_audit" not in st.session_state:
+    st.session_state.patrol_audit = []
+if "chat_messages" not in st.session_state:
+    st.session_state.chat_messages = [
+        {
+            "role": "assistant",
+            "content": "🛡️ **AEGIS Autonomous Agent online.** I am monitoring production alerts and connected to Hindsight Cloud (`incident-postmortem-bank`). Ask me why a fix is a blame-loop trap, inspect past incidents, or draft a war-room update.",
+        }
+    ]
 
 agent: IncidentTriageAgent = st.session_state.agent
 extractor: PostMortemExtractor = st.session_state.extractor
 stored_records = agent.memory._load_local_mirror()
+
+presets = {
+    "Scenario 1: checkout-api 504 + Redis Latency Spike (Blame-Loop Trap)": {
+        "service": "checkout-api",
+        "severity": "SEV-1",
+        "symptoms": "HTTP 504 Gateway Timeout on /api/v2/checkout\nRedis session cache latency spiked to 48ms\nHigh worker thread saturation",
+        "log": "Upstream request timeout after 5000ms while awaiting session lock & cart hydration",
+        "decoy_node": "redis-session-cache (48ms spike)",
+        "root_node": "postgres-read-replica (DB lock)",
+    },
+    "Scenario 2: payment-gateway Webhook Timeouts + Kafka Lag": {
+        "service": "payment-gateway",
+        "severity": "SEV-1",
+        "symptoms": "Webhook signature verification timeouts\nKafka consumer lag growing rapidly on payment-events topic",
+        "log": "HMAC verification timeout / socket hang up on auth-kms-service",
+        "decoy_node": "kafka-payment-consumers (Lag)",
+        "root_node": "auth-kms-service (TLS handshake)",
+    },
+    "Scenario 3: auth-service JWT 401 Surge + High Pod CPU": {
+        "service": "auth-service",
+        "severity": "SEV-1",
+        "symptoms": "JWT token validation failures (HTTP 401 surge)\nHigh CPU utilization on auth-service pods",
+        "log": "JWKS key fetch timeout from identity-provider-cache",
+        "decoy_node": "auth-service-k8s-pods (CPU 94%)",
+        "root_node": "identity-provider-cache (JWKS)",
+    },
+}
+
+
+def run_autonomous_step(sim_outage: bool):
+    preset_keys = list(presets.keys())
+    current_key = preset_keys[st.session_state.patrol_index % len(preset_keys)]
+    p = presets[current_key]
+    auto_alert = IncomingAlert(
+        service=p["service"],
+        severity=p["severity"],
+        symptoms=[s.strip() for s in p["symptoms"].splitlines() if s.strip()],
+        error_log=p["log"],
+    )
+    b_res = agent.diagnose(auto_alert, use_memory=False, simulate_primary_outage=sim_outage)
+    m_res = agent.diagnose(auto_alert, use_memory=True, simulate_primary_outage=sim_outage)
+    st.session_state.fix_executed = False
+    st.session_state.triage_state = {
+        "baseline": b_res,
+        "memory": m_res,
+        "telemetry": dict(agent.last_telemetry),
+        "service": p["service"],
+        "severity": p["severity"],
+        "symptoms": auto_alert.symptoms,
+        "error_log": p["log"],
+    }
+    ts = datetime.now().strftime("%H:%M:%S")
+    blocked_cnt = len(m_res.blame_loop_warnings)
+    top_cause = m_res.ranked_hypotheses[0].suspected_root_cause if m_res.ranked_hypotheses else "Analyzed"
+    st.session_state.patrol_audit.insert(
+        0,
+        f"[{ts}] TOOL_CALL hindsight.recall('{p['service']}') -> Blocked {blocked_cnt} Blame-Loop Trap(s) -> Locked Root Cause: {top_cause}",
+    )
+    st.session_state.patrol_audit = st.session_state.patrol_audit[:5]
+    st.session_state.patrol_index += 1
+
 
 # Top War-Room Header Banner
 cloud_badge = (
@@ -208,15 +376,15 @@ cloud_badge = (
 st.markdown(
     f"""
     <div class="warroom-header">
-        <div class="warroom-title">🛡️ AEGIS SRE // Post-Mortem Amnesia & Blame-Loop Breaker</div>
+        <div class="warroom-title">🛡️ AEGIS SRE // Autonomous Incident Agent & Blame-Loop Breaker</div>
         <div class="warroom-sub">
-            Autonomous Incident Triage Engine powered by Hindsight Experiential Memory, TF-IDF Blame Penalties & 4-Tier Self-Healing LLM Failover
+            Event-Driven Autonomous SRE Agent with Hindsight Experiential Memory, TF-IDF Blame Penalties, 4-Tier Self-Healing LLM & Co-Pilot Chat
         </div>
         <div class="status-strip">
             {cloud_badge}
             <span class="pill-cyan">MEMORY BANK: {agent.memory.bank_id}</span>
             <span class="pill-cyan">RETAINED POST-MORTEMS: {len(stored_records)}</span>
-            <span class="pill-green">LLM GATEWAY: 4-TIER SELF-HEALING</span>
+            <span class="pill-green">AGENT MODE: AUTONOMOUS + HUMAN-IN-LOOP</span>
         </div>
     </div>
     """,
@@ -225,6 +393,18 @@ st.markdown(
 
 # Sidebar Controls
 with st.sidebar:
+    st.markdown("### 🤖 Autonomous Agent Patrol")
+    autonomous_patrol = st.toggle(
+        "Enable Autonomous Incident Watcher",
+        value=False,
+        help="Activates autonomous webhook stream interception and live decision logging.",
+    )
+    if autonomous_patrol:
+        if st.button("⏭️ Intercept Next Live Stream Alert", use_container_width=True):
+            run_autonomous_step(sim_outage=False)
+            st.rerun()
+
+    st.divider()
     st.markdown("### 🧠 Hindsight Memory Controls")
     if st.button("📥 Sync Seed Post-Mortems to Cloud", use_container_width=True):
         count = agent.memory.seed_from_file()
@@ -278,51 +458,40 @@ with st.sidebar:
             st.success(f"Retained {res['incident_id']}!")
             st.rerun()
 
-# Main 3-Tab Command Center
-tab_triage, tab_ingest, tab_analytics = st.tabs(
+if autonomous_patrol and not st.session_state.patrol_audit:
+    run_autonomous_step(sim_outage=simulate_outage)
+
+# Main 4-Tab Command Center
+tab_triage, tab_chat, tab_ingest, tab_analytics = st.tabs(
     [
-        "🚨 Live Triage War-Room",
-        "📄 Auto-Ingest Raw Post-Mortem",
-        "📊 Blame-Loop Analytics & Webhook API",
+        "🚨 Autonomous War-Room",
+        "💬 AEGIS Co-Pilot Chat",
+        "📄 Auto-Ingest Post-Mortem",
+        "📊 Blame-Loop Analytics & API",
     ]
 )
 
 with tab_triage:
-    preset_choice = st.selectbox(
-        "⚡ Quick-Load Production Alert Scenario",
-        [
-            "Scenario 1: checkout-api 504 + Redis Latency Spike (Blame-Loop Trap)",
-            "Scenario 2: payment-gateway Webhook Timeouts + Kafka Lag",
-            "Scenario 3: auth-service JWT 401 Surge + High Pod CPU",
-        ],
-    )
+    if autonomous_patrol:
+        c_banner, c_btn = st.columns([3, 1])
+        with c_banner:
+            st.info(
+                "🤖 **AUTONOMOUS WATCHER ACTIVE** — AEGIS intercepted the live alert stream, invoked Hindsight Cloud memory tools, and blocked recurring traps."
+            )
+        with c_btn:
+            if st.button("⚡ Simulate Next Incoming Alert", use_container_width=True):
+                run_autonomous_step(sim_outage=simulate_outage)
+                st.rerun()
 
-    presets = {
-        "Scenario 1: checkout-api 504 + Redis Latency Spike (Blame-Loop Trap)": {
-            "service": "checkout-api",
-            "severity": "SEV-1",
-            "symptoms": "HTTP 504 Gateway Timeout on /api/v2/checkout\nRedis session cache latency spiked to 48ms\nHigh worker thread saturation",
-            "log": "Upstream request timeout after 5000ms while awaiting session lock & cart hydration",
-            "decoy_node": "redis-session-cache (48ms spike)",
-            "root_node": "postgres-read-replica (DB lock)",
-        },
-        "Scenario 2: payment-gateway Webhook Timeouts + Kafka Lag": {
-            "service": "payment-gateway",
-            "severity": "SEV-1",
-            "symptoms": "Webhook signature verification timeouts\nKafka consumer lag growing rapidly on payment-events topic",
-            "log": "HMAC verification timeout / socket hang up on auth-kms-service",
-            "decoy_node": "kafka-payment-consumers (Lag)",
-            "root_node": "auth-kms-service (TLS handshake)",
-        },
-        "Scenario 3: auth-service JWT 401 Surge + High Pod CPU": {
-            "service": "auth-service",
-            "severity": "SEV-1",
-            "symptoms": "JWT token validation failures (HTTP 401 surge)\nHigh CPU utilization on auth-service pods",
-            "log": "JWKS key fetch timeout from identity-provider-cache",
-            "decoy_node": "auth-service-k8s-pods (CPU 94%)",
-            "root_node": "identity-provider-cache (JWKS)",
-        },
-    }
+        if st.session_state.patrol_audit:
+            st.markdown(
+                f'<div class="patrol-log"><strong>📡 AUTONOMOUS AGENT DECISION STREAM:</strong><br/>{"<br/>".join(st.session_state.patrol_audit)}</div>',
+                unsafe_allow_html=True,
+            )
+
+    preset_names = list(presets.keys())
+    default_idx = (st.session_state.patrol_index - 1) % len(preset_names) if autonomous_patrol else 0
+    preset_choice = st.selectbox("⚡ Production Alert Stream / Scenario Selector", preset_names, index=default_idx)
     active_preset = presets[preset_choice]
 
     col_in1, col_in2 = st.columns([1, 2])
@@ -337,9 +506,8 @@ with tab_triage:
         )
         error_log_input = st.text_input("Primary Stack / Error Log", value=active_preset["log"])
 
-    # Live Blast-Radius Topology Preview
     st.markdown(
-        render_blast_radius_svg(
+        render_blast_radius_html(
             service=service_input,
             decoy_node=active_preset["decoy_node"],
             root_node=active_preset["root_node"],
@@ -359,10 +527,10 @@ with tab_triage:
 
         trace_placeholder = st.empty()
         steps = [
-            "● [00:00.08] Ingested SEV-1 telemetry payload & normalized stack signatures...",
-            "● [00:00.24] Querying Hindsight Cloud bank `incident-postmortem-bank` (recall + reflect)...",
-            "● [00:00.41] Computing Scikit-Learn TF-IDF symptom similarity & Blame-Loop Penalty matrix...",
-            "● [00:00.62] Dispatching constrained prompt to 4-Tier Self-Healing LLM Gateway...",
+            "● [00:00.08] TOOL_CALL: telemetry.ingest() -> Normalized SEV-1 stack signatures...",
+            "● [00:00.24] TOOL_CALL: hindsight.recall(bank='incident-postmortem-bank') -> Retrieving experiential memory...",
+            "● [00:00.41] TOOL_CALL: risk_scorer.penalize() -> Applying TF-IDF Blame-Loop Penalty matrix...",
+            "● [00:00.62] TOOL_CALL: llm_gateway.synthesize() -> Executing 4-Tier Self-Healing inference...",
         ]
         rendered_lines = []
         for step in steps:
@@ -371,7 +539,7 @@ with tab_triage:
                 f'<div class="trace-box">{"<br/>".join(rendered_lines)}</div>',
                 unsafe_allow_html=True,
             )
-            time.sleep(0.18)
+            time.sleep(0.14)
 
         baseline_res = agent.diagnose(alert, use_memory=False, simulate_primary_outage=simulate_outage)
         memory_res = agent.diagnose(alert, use_memory=True, simulate_primary_outage=simulate_outage)
@@ -469,7 +637,6 @@ with tab_triage:
                     unsafe_allow_html=True,
                 )
 
-            # Closed-Loop Automated Remediation Simulator
             if memory_res.ranked_hypotheses:
                 top_h = memory_res.ranked_hypotheses[0]
                 if not st.session_state.fix_executed:
@@ -514,6 +681,39 @@ with tab_triage:
             with st.expander("🔍 Inspect Recalled Hindsight Memories"):
                 for m in memory_res.raw_memories_used:
                     st.markdown(f"- {m}")
+
+with tab_chat:
+    st.markdown("#### 💬 AEGIS Interactive SRE Co-Pilot (Memory-Grounded War-Room Chat)")
+    st.caption(
+        "Ask AEGIS follow-up questions about the active outage, why a specific fix is a blame-loop trap, or query historical post-mortems stored in Hindsight Cloud."
+    )
+
+    q_cols = st.columns(3)
+    quick_q = None
+    if q_cols[0].button("❓ Why shouldn't I restart Redis?", use_container_width=True):
+        quick_q = "Why shouldn't I restart Redis or touch the secondary symptom right now?"
+    if q_cols[1].button("📜 Summarize past similar outages", use_container_width=True):
+        quick_q = "Summarize past similar incidents from Hindsight memory and what finally fixed them."
+    if q_cols[2].button("📢 Draft executive status update", use_container_width=True):
+        quick_q = "Draft a concise stakeholder status update explaining the root cause and ETA."
+
+    for msg in st.session_state.chat_messages:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+
+    user_prompt = st.chat_input("Ask AEGIS Co-Pilot about the incident, root cause, or Hindsight history...")
+    active_question = quick_q or user_prompt
+
+    if active_question:
+        st.session_state.chat_messages.append({"role": "user", "content": active_question})
+        with st.chat_message("user"):
+            st.markdown(active_question)
+
+        with st.chat_message("assistant"):
+            with st.spinner("Recalling Hindsight Cloud context..."):
+                reply = ask_aegis_copilot(active_question, agent, st.session_state.triage_state, stored_records)
+                st.markdown(reply)
+        st.session_state.chat_messages.append({"role": "assistant", "content": reply})
 
 with tab_ingest:
     st.markdown("#### 📄 Unstructured Post-Mortem & Slack War-Room Auto-Extractor")
@@ -568,4 +768,7 @@ with tab_analytics:
     st.markdown("##### 🔌 Live Webhook API (`uvicorn backend.api:app --port 8000`)")
     st.code(
         'curl -X POST "http://localhost:8000/webhook/alert" \\\n'
-        '  -H "Content-Type: application/json" \\\
+        '  -H "Content-Type: application/json" \\\n'
+        '  -d \'{"service": "checkout-api", "severity": "SEV-1", "symptoms": ["HTTP 504 timeout", "Redis latency 48ms"], "error_log": "Timeout awaiting session lock"}\'',
+        language="bash",
+    )
