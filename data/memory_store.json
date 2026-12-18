@@ -1,0 +1,286 @@
+{
+  "bank_id": "incident-postmortem-bank",
+  "memories": [
+    {
+      "memory_id": "INC-2026-118-49",
+      "title": "checkout-api 504 Timeout \u2014 PgBouncer Pool Lock Verified Runbook",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "occurred_at": "2026-12-16T13:13:10.243085+00:00",
+      "symptoms": [
+        "HTTP 504 spike on /v2/checkout/confirm",
+        "redis-session-cache p99 latency decoy alert (430ms)",
+        "PgBouncer wait queue exhaustion on checkout-db-primary"
+      ],
+      "decoy_alert": "redis-session-cache p99 read latency > 400ms",
+      "failed_trap": {
+        "action": "Restart Redis session cache cluster (redis-session-cache)",
+        "outcome": "FAILED \u2014 Cold-cache stampede doubled DB read load and pushed MTTR to 92 mins.",
+        "mttr_impact_minutes": 92,
+        "keywords": [
+          "restart redis",
+          "redis cache",
+          "redis latency",
+          "flush redis"
+        ]
+      },
+      "root_cause": "Unbounded Postgres advisory lock and PgBouncer transaction pool exhaustion on checkout-db-primary caused by a stalled ledger reconciliation batch holding row locks on orders_tx.",
+      "verified_fix": "Terminate any idle-in-transaction sessions longer than 30 seconds on checkout-db-primary, increase PgBouncer max_client_conn pool headroom from 200 to 450, and set statement_timeout=4000ms for the checkout-db-primary pool.",
+      "mttr_without_memory_mins": 92,
+      "mttr_with_memory_mins": 14,
+      "source": "Closed-Loop Triage Lab Approval",
+      "tags": [
+        "checkout-api",
+        "postgres",
+        "pgbouncer",
+        "verified-runbook"
+      ]
+    },
+    {
+      "memory_id": "INC-2026-118-41",
+      "title": "checkout-api 504 Timeout \u2014 PgBouncer Pool Lock Verified Runbook",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "occurred_at": "2026-12-16T13:11:39.361722+00:00",
+      "symptoms": [
+        "HTTP 504 spike on /v2/checkout/confirm",
+        "redis-session-cache p99 latency decoy alert (430ms)",
+        "PgBouncer wait queue exhaustion on checkout-db-primary"
+      ],
+      "decoy_alert": "redis-session-cache p99 read latency > 400ms",
+      "failed_trap": {
+        "action": "Restart Redis session cache cluster (redis-session-cache)",
+        "outcome": "FAILED \u2014 Cold-cache stampede doubled DB read load and pushed MTTR to 92 mins.",
+        "mttr_impact_minutes": 92,
+        "keywords": [
+          "restart redis",
+          "redis cache",
+          "redis latency",
+          "flush redis"
+        ]
+      },
+      "root_cause": "Unbounded Postgres advisory lock and PgBouncer transaction pool exhaustion on checkout-db-primary caused by a stalled ledger reconciliation batch that holds row locks on orders_tx.",
+      "verified_fix": "Terminate all idle-in-transaction sessions longer than 30 seconds on checkout-db-primary, increase PgBouncer max_client_conn from 200 to 450 to add headroom, and set statement_timeout=4000ms to prevent long\u2011running queries from blocking the pool.",
+      "mttr_without_memory_mins": 92,
+      "mttr_with_memory_mins": 14,
+      "source": "Closed-Loop Triage Lab Approval",
+      "tags": [
+        "checkout-api",
+        "postgres",
+        "pgbouncer",
+        "verified-runbook"
+      ]
+    },
+    {
+      "memory_id": "INC-2026-118-69",
+      "title": "checkout-api 504 Timeout \u2014 PgBouncer Pool Lock Verified Runbook",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "occurred_at": "2026-12-16T12:08:51.138018+00:00",
+      "symptoms": [
+        "HTTP 504 spike on /v2/checkout/confirm",
+        "redis-session-cache p99 latency decoy alert (430ms)",
+        "PgBouncer wait queue exhaustion on checkout-db-primary"
+      ],
+      "decoy_alert": "redis-session-cache p99 read latency > 400ms",
+      "failed_trap": {
+        "action": "Restart Redis session cache cluster (redis-session-cache)",
+        "outcome": "FAILED \u2014 Cold-cache stampede doubled DB read load and pushed MTTR to 92 mins.",
+        "mttr_impact_minutes": 92,
+        "keywords": [
+          "restart redis",
+          "redis cache",
+          "redis latency",
+          "flush redis"
+        ]
+      },
+      "root_cause": "Unbounded Postgres advisory lock & PgBouncer transaction pool exhaustion on checkout-db-primary caused by stalled ledger reconciliation batch holding row locks on orders_tx.",
+      "verified_fix": "Terminate idle-in-transaction PID > 30s on checkout-db-primary, raise PgBouncer max_client_conn pool headroom from 200 to 450, and enable statement_timeout=4000ms.",
+      "mttr_without_memory_mins": 92,
+      "mttr_with_memory_mins": 14,
+      "source": "Closed-Loop Triage Lab Approval",
+      "tags": [
+        "checkout-api",
+        "postgres",
+        "pgbouncer",
+        "verified-runbook"
+      ]
+    },
+    {
+      "memory_id": "INC-2026-118-28",
+      "title": "checkout-api 504 Timeout \u2014 PgBouncer Pool Lock Verified Runbook",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "occurred_at": "2026-12-16T11:59:39.545550+00:00",
+      "symptoms": [
+        "HTTP 504 spike on /v2/checkout/confirm",
+        "redis-session-cache p99 latency decoy alert (430ms)",
+        "PgBouncer wait queue exhaustion on checkout-db-primary"
+      ],
+      "decoy_alert": "redis-session-cache p99 read latency > 400ms",
+      "failed_trap": {
+        "action": "Restart Redis session cache cluster (redis-session-cache)",
+        "outcome": "FAILED \u2014 Cold-cache stampede doubled DB read load and pushed MTTR to 92 mins.",
+        "mttr_impact_minutes": 92,
+        "keywords": [
+          "restart redis",
+          "redis cache",
+          "redis latency",
+          "flush redis"
+        ]
+      },
+      "root_cause": "Unbounded Postgres advisory lock and PgBouncer transaction pool exhaustion on checkout-db-primary caused by a stalled ledger reconciliation batch holding row locks on orders_tx.",
+      "verified_fix": "Terminate all idle-in-transaction sessions longer than 30 seconds on checkout-db-primary, increase PgBouncer max_client_conn pool headroom from 200 to 450, and set statement_timeout=4000ms to prevent long\u2011running transactions.",
+      "mttr_without_memory_mins": 92,
+      "mttr_with_memory_mins": 14,
+      "source": "Closed-Loop Triage Lab Approval",
+      "tags": [
+        "checkout-api",
+        "postgres",
+        "pgbouncer",
+        "verified-runbook"
+      ]
+    },
+    {
+      "memory_id": "INC-2026-104",
+      "title": "checkout-api Friday Night 504 Gateway Timeouts",
+      "service": "checkout-api",
+      "severity": "SEV-1",
+      "occurred_at": "2026-11-13T21:42:00Z",
+      "symptoms": [
+        "HTTP 504 Gateway Timeout spike on /v2/checkout/confirm (p99 > 12,000ms)",
+        "Downstream Redis read latency alert firing (p99 420ms decoy)",
+        "checkout-api worker threads blocked waiting on I/O"
+      ],
+      "decoy_alert": "redis-session-cache p99 read latency > 400ms",
+      "failed_trap": {
+        "action": "Restart Redis session cache cluster (redis-session-cache)",
+        "outcome": "FAILED \u2014 Triggered cold-cache stampede across 18 checkout pods, doubled Postgres read load, and extended outage MTTR to 92 minutes.",
+        "mttr_impact_minutes": 92,
+        "keywords": [
+          "restart redis",
+          "flush redis",
+          "redis cache",
+          "redis latency",
+          "reboot redis"
+        ]
+      },
+      "root_cause": "Unbounded Postgres advisory lock & PgBouncer transaction pool exhaustion on checkout-db-primary caused by stalled ledger reconciliation batch holding row locks on orders_tx.",
+      "verified_fix": "Terminate idle-in-transaction PID > 30s on checkout-db-primary, raise PgBouncer max_client_conn pool headroom from 200 to 450, and enable statement_timeout=4000ms.",
+      "mttr_without_memory_mins": 92,
+      "mttr_with_memory_mins": 14,
+      "source": "Hindsight Pre-Seeded Post-Mortem",
+      "tags": [
+        "checkout-api",
+        "postgres",
+        "pgbouncer",
+        "redis-decoy",
+        "504"
+      ]
+    },
+    {
+      "memory_id": "INC-2026-089",
+      "title": "auth-service Token Refresh Storm & 429 Cascade",
+      "service": "auth-service",
+      "severity": "SEV-1",
+      "occurred_at": "2026-10-24T14:15:00Z",
+      "symptoms": [
+        "auth-service CPU pinned at 98% with 429 Too Many Requests",
+        "API Gateway JWKS verification latency spike (decoy)",
+        "Mobile clients retrying /oauth/token every 200ms"
+      ],
+      "decoy_alert": "api-gateway JWKS edge cache miss rate > 75%",
+      "failed_trap": {
+        "action": "Flush API Gateway JWKS cache and horizontally autoscale auth-service pods",
+        "outcome": "FAILED \u2014 Flushing JWKS forced every edge node to re-fetch public keys simultaneously while new auth pods amplified OIDC DB lock contention (MTTR 84 mins).",
+        "mttr_impact_minutes": 84,
+        "keywords": [
+          "flush jwks",
+          "restart auth",
+          "scale auth pods",
+          "purge edge cache"
+        ]
+      },
+      "root_cause": "OIDC signing key rotation cron ran twice concurrently due to missing distributed lease, invalidating active refresh tokens and causing synchronized client retry storm without jitter.",
+      "verified_fix": "Restore previous active KID in OIDC dual-key grace window, apply 429 Retry-After with exponential jitter header at edge, and enforce distributed Redis lease on key-rotation cron.",
+      "mttr_without_memory_mins": 84,
+      "mttr_with_memory_mins": 16,
+      "source": "Hindsight Pre-Seeded Post-Mortem",
+      "tags": [
+        "auth-service",
+        "oidc",
+        "token-storm",
+        "jwks-decoy"
+      ]
+    },
+    {
+      "memory_id": "INC-2026-072",
+      "title": "payments-worker Deadlock & Settlement Queue Lag",
+      "service": "payments-worker",
+      "severity": "SEV-2",
+      "occurred_at": "2026-09-19T18:05:00Z",
+      "symptoms": [
+        "Kafka settlement-events consumer lag > 140,000 messages",
+        "payments-worker pod OOMKill & consumer rebalance warnings (decoy)",
+        "PostgreSQL deadlock detected on ledger_entries"
+      ],
+      "decoy_alert": "kafka-broker consumer group rebalance & worker memory pressure",
+      "failed_trap": {
+        "action": "Restart payments-worker pods and increase Kafka consumer concurrency",
+        "outcome": "FAILED \u2014 Increasing consumer concurrency spawned more parallel batch transactions, intensifying PostgreSQL deadlock cycles and causing duplicate retry storms (MTTR 88 mins).",
+        "mttr_impact_minutes": 88,
+        "keywords": [
+          "restart payments-worker",
+          "increase kafka concurrency",
+          "scale workers",
+          "rebalance kafka"
+        ]
+      },
+      "root_cause": "Unindexed foreign-key lock contention on ledger_entries during concurrent multi-currency batch settlement writes acquired row locks in opposite primary-key order.",
+      "verified_fix": "Throttle batch consumer concurrency to 4 partitions/worker, sort settlement batch keys deterministically by account_id ASC before UPDATE, and add concurrent index on ledger_entries(batch_id).",
+      "mttr_without_memory_mins": 88,
+      "mttr_with_memory_mins": 15,
+      "source": "Hindsight Pre-Seeded Post-Mortem",
+      "tags": [
+        "payments-worker",
+        "postgres",
+        "deadlock",
+        "kafka-decoy"
+      ]
+    },
+    {
+      "memory_id": "INC-2026-053",
+      "title": "checkout-api Flash-Sale Connection Starvation",
+      "service": "checkout-api",
+      "severity": "SEV-2",
+      "occurred_at": "2026-08-29T19:30:00Z",
+      "symptoms": [
+        "checkout-api /v2/cart/reserve returning 503",
+        "Redis sentinel failover flapping alert (decoy)",
+        "PgBouncer wait queue > 1,200 clients"
+      ],
+      "decoy_alert": "redis-sentinel quorum flapping warning",
+      "failed_trap": {
+        "action": "Failover Redis Sentinel primary and restart checkout-api deployment",
+        "outcome": "FAILED \u2014 Redis Sentinel was healthy under load; failover dropped active idempotency keys and caused duplicate cart reservations (MTTR 76 mins).",
+        "mttr_impact_minutes": 76,
+        "keywords": [
+          "failover redis",
+          "restart redis sentinel",
+          "restart checkout-api"
+        ]
+      },
+      "root_cause": "Ad-hoc BI analytics query ran directly against primary read/write pool holding AccessShareLock on inventory_reservations, starving PgBouncer checkout connections.",
+      "verified_fix": "Cancel long-running analytics PID on primary, route BI queries strictly to read-replica endpoint, and enable PgBouncer reserve_pool_size=25.",
+      "mttr_without_memory_mins": 76,
+      "mttr_with_memory_mins": 12,
+      "source": "Hindsight Pre-Seeded Post-Mortem",
+      "tags": [
+        "checkout-api",
+        "pgbouncer",
+        "postgres",
+        "redis-decoy"
+      ]
+    }
+  ]
+}
