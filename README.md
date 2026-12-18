@@ -6,6 +6,12 @@
 
 ---
 
+## 🎬 Demo Video
+
+Watch the 3-minute walkthrough on YouTube: [AEGIS SRE — Autonomous Post-Mortem Agent](https://youtu.be/IDYrBwWmUck)
+
+---
+
 ## What AEGIS SRE Does
 
 During high-pressure production outages, stateless LLMs and tired on-call engineers repeatedly fall for **Blame-Loop Traps** — noisy downstream symptoms (e.g., a Redis read latency decoy alert) that mask the true upstream root cause (e.g., an advisory lock in PostgreSQL starving PgBouncer). Acting on the decoy (restarting Redis) triggers a cold-cache stampede and turns a 15-minute fix into a 90+ minute SEV-1 cascade.
@@ -72,33 +78,3 @@ aegis-sre-v2/
         ├── components/AppShell.tsx
         ├── context/AegisContext.tsx
         └── lib/api.ts
-```
-
----
-
-## Quick Start (2-Terminal Startup)
-
-### Prerequisites
-- Python `3.10+`
-- Node.js `18+` & `npm`
-- `.env` configured in repository root (`HINDSIGHT_API_KEY`, `HINDSIGHT_BASE_URL`, `HINDSIGHT_BANK_ID`, `GROQ_API_KEY`)
-
-### Terminal 1 — Start FastAPI Backend (`:8000`)
-
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
-```
-
-### Terminal 2 — Start Next.js Frontend (`:3000`)
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Open **http://localhost:3000** in your browser.
