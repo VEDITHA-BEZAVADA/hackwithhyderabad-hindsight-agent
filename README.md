@@ -4,13 +4,7 @@
 **Track:** Engineering & DevOps — Incident Response Agent  
 **Team:** Team Bitstrom  
 
----
 
-## 🎬 Demo Video
-
-Watch the 3-minute walkthrough on YouTube: [AEGIS SRE — Autonomous Post-Mortem Agent](https://youtu.be/IDYrBwWmUck)
-
----
 
 ## What AEGIS SRE Does
 
